@@ -1,0 +1,11 @@
+- Live Sandbox
+- LiveSandbox
+- CodeSandbox
+- Sandbox
+- Test.CodeSandbox
+- Test.Sandbox
+- Tests.Sandbox
+- tests.Sandbox
+- LiveTest.Sandbox
+- 샌드박스
+- 코드샌드박스

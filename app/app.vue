@@ -1,11 +1,10 @@
 <script setup>
-import { ref, watch, shallowRef, nextTick, resolveComponent } from 'vue'
-
 /*
-- 경로
-- \node_modules\.pnpm\vue@3.5.35_typescript@6.0.3\node_modules\vue\dist\vue.esm-bundler.js
+compile
+- ✨ 런타임 컴파일러 함수를 공식적으로 import 합니다.
+- 경로👉\node_modules\.pnpm\vue@3.5.35_typescript@6.0.3\node_modules\vue\dist\vue.esm-bundler.js
 */
-// ✨ 런타임 컴파일러 함수를 공식적으로 import 합니다.
+import { ref, watch, shallowRef, nextTick, resolveComponent } from 'vue'
 import { compile } from 'vue/dist/vue.esm-bundler.js'
 
 const userCode = ref(`<UCard class="w-96">
@@ -78,12 +77,23 @@ watch(userCode, () => {
 
     <main class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
       <div class="flex flex-col h-full gap-2">
-        <span class="text-xs font-semibold text-gray-400">CODE EDITOR</span>
-        <textarea
-          v-model="userCode"
-          rows="22"
-          class="flex-1 p-4 font-mono text-sm rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-200 focus:outline-none"
-        />
+        <span class="text-xs font-semibold text-gray-400">MONACO CODE EDITOR</span>
+
+        <div class="flex-1 border border-gray-200 dark:border-gray-800 rounded-lg overflow-hidden shadow-sm h-[600px]">
+          <MonacoEditor
+            v-model="userCode"
+            lang="html"
+            :options="{
+              theme: 'vs-dark',
+              fontSize: 14,
+              tabSize: 2,
+              minimap: { enabled: false },
+              automaticLayout: true,
+              wordWrap: 'on'
+            }"
+            class="h-full w-full"
+          />
+        </div>
         <p
           v-if="errorMessage"
           class="text-xs text-red-500 font-mono p-2 bg-red-50 dark:bg-red-950/30 rounded border"
