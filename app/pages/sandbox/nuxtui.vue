@@ -7,17 +7,26 @@ compile
 import { ref, watch, shallowRef, nextTick, resolveComponent } from 'vue'
 import { compile } from 'vue/dist/vue.esm-bundler.js'
 
-const userCode = ref(`<UCard class="w-96">
+// ✨ [핵심] 브라우저 런타임용 Tailwind CSS 컴파일러 엔진 주입
+useHead({
+  script: [
+    { src: 'https://cdn.tailwindcss.com' }
+  ]
+})
+
+const userCode = ref(`<UCard class="w-96 shadow-2xl border-2 border-primary-500">
   <template #header>
-    <h3 class="text-lg font-bold text-primary">✨ 낭만 플레이그라운드</h3>
+    <h3 class="text-2xl font-black text-center text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500">
+      🔥 낭만 만개 플레이그라운드
+    </h3>
   </template>
   
-  <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-    코드를 수정하면 우측에 실시간으로 반영됩니다!
+  <p class="mb-4 text-sm font-medium text-gray-700 bg-gray-100 p-3 rounded-lg border border-dashed border-gray-400">
+    Tailwind CSS 가 실시간으로 아주 잘 먹힙니다!
   </p>
   
-  <div class="flex gap-2">
-    <UButton color="primary">작동 확인</UButton>
+  <div class="flex gap-2 justify-end">
+    <UButton color="primary" class="animate-bounce">바운스 버튼</UButton>
     <UButton color="gray" variant="ghost">취소</UButton>
   </div>
 </UCard>`)
