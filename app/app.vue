@@ -1,5 +1,10 @@
 <script setup>
 import { ref, watch, shallowRef, nextTick, resolveComponent } from 'vue'
+
+/*
+- 경로
+- \node_modules\.pnpm\vue@3.5.35_typescript@6.0.3\node_modules\vue\dist\vue.esm-bundler.js
+*/
 // ✨ 런타임 컴파일러 함수를 공식적으로 import 합니다.
 import { compile } from 'vue/dist/vue.esm-bundler.js'
 
@@ -45,8 +50,21 @@ const updatePreview = () => {
 }
 
 // 에디터 갱신 감시
+// watch(userCode, () => {
+//   updatePreview()
+// }, { immediate: true })
+
+// ✨ 변경 후: 0.3초 디바운스가 적용된 정석 코드
+let debounceTimeout = null
+
 watch(userCode, () => {
-  updatePreview()
+  // 사용자가 타이핑을 하는 중이라면, 기존에 예약된 컴파일 명령을 취소합니다.
+  if (debounceTimeout) clearTimeout(debounceTimeout)
+
+  // 사용자가 타이핑을 멈추고 0.3초(300ms)가 지나면 딱 한 번만 컴파일을 실행합니다.
+  debounceTimeout = setTimeout(() => {
+    updatePreview()
+  }, 300)
 }, { immediate: true })
 </script>
 

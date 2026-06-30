@@ -22,6 +22,7 @@
     "@iconify-json/heroicons": "^1.2.3",
     "@nuxt/eslint": "^1.16.0",
     "eslint": "^10.6.0",
+    "nuxt-monaco-editor": "^1.4.0",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.5"
   },
