@@ -1,0 +1,101 @@
+<script setup>
+import { ref, watch, shallowRef, nextTick, resolveComponent } from 'vue'
+// ✨ 런타임 컴파일러 함수를 공식적으로 import 합니다.
+import { compile } from 'vue/dist/vue.esm-bundler.js'
+
+const userCode = ref(`<UCard class="w-96">
+  <template #header>
+    <h3 class="text-lg font-bold text-primary">✨ 낭만 플레이그라운드</h3>
+  </template>
+  
+  <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+    코드를 수정하면 우측에 실시간으로 반영됩니다!
+  </p>
+  
+  <div class="flex gap-2">
+    <UButton color="primary">작동 확인</UButton>
+    <UButton color="gray" variant="ghost">취소</UButton>
+  </div>
+</UCard>`)
+
+const DynamicComponent = shallowRef(null)
+const errorMessage = ref('')
+
+const updatePreview = () => {
+  if (import.meta.server) return // 서버 사이드 렌der 튕겨내기
+
+  try {
+    errorMessage.value = ''
+
+    // 1. 문자열을 수동으로 컴파일하여 가상돔을 만드는 render 함수를 뺍니다.
+    const renderFn = compile(userCode.value)
+
+    // 2. 가벼운 컴포넌트 컨텍스트를 만들어 바인딩합니다.
+    DynamicComponent.value = {
+      components: {
+        UButton: resolveComponent('UButton'),
+        UCard: resolveComponent('UCard'),
+        UInput: resolveComponent('UInput')
+      },
+      render: renderFn // 컴파일된 함수를 그대로 주입
+    }
+  } catch (err) {
+    errorMessage.value = err.message
+  }
+}
+
+// 에디터 갱신 감시
+watch(userCode, () => {
+  updatePreview()
+}, { immediate: true })
+</script>
+
+<template>
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+    <header class="border-b border-gray-200 dark:border-gray-800 p-4 bg-white dark:bg-gray-950">
+      <h1 class="text-xl font-bold text-primary">
+        Nuxt UI Live Sandbox
+      </h1>
+    </header>
+
+    <main class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+      <div class="flex flex-col h-full gap-2">
+        <span class="text-xs font-semibold text-gray-400">CODE EDITOR</span>
+        <textarea
+          v-model="userCode"
+          rows="22"
+          class="flex-1 p-4 font-mono text-sm rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-200 focus:outline-none"
+        />
+        <p
+          v-if="errorMessage"
+          class="text-xs text-red-500 font-mono p-2 bg-red-50 dark:bg-red-950/30 rounded border"
+        >
+          {{ errorMessage }}
+        </p>
+      </div>
+
+      <div class="flex flex-col h-full gap-2">
+        <span class="text-xs font-semibold text-gray-400">LIVE PREVIEW</span>
+        <div class="flex-1 border border-gray-200 dark:border-gray-800 rounded-lg p-6 bg-white dark:bg-gray-950 flex items-center justify-center overflow-auto shadow-sm">
+          <ClientOnly>
+            <component
+              :is="DynamicComponent"
+              v-if="DynamicComponent"
+            />
+            <template #fallback>
+              <p class="text-gray-400 text-sm">
+                프리뷰 로딩 중...
+              </p>
+            </template>
+          </ClientOnly>
+        </div>
+      </div>
+    </main>
+
+    <div class="hidden">
+      <UButton />
+      <UCard />
+      <UInput />
+    </div>
+  </div>
+</template>
